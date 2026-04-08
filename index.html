@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FYREN FINANCIAL SYSTEM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+        .auth-container { max-width: 400px; margin: 80px auto; }
+        .hidden { display: none !important; }
+        .card { border: none; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        /* Menu Utama Styles */
+        .menu-card { cursor: pointer; transition: 0.3s; border: none; border-radius: 20px; text-align: center; padding: 25px 15px; height: 100%; }
+        .menu-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .menu-icon { font-size: 3rem; margin-bottom: 15px; }
+        
+        .color-shopee { color: #ee4d2d; }
+        .color-tiktok { color: #000000; }
+        .color-offline { color: #3b82f6; }
+        .color-rekap { color: #8b5cf6; }
+        
+        /* Summary Box */
+        .total-box { background: #fff; border-radius: 12px; padding: 12px; text-align: center; border-bottom: 4px solid #3b82f6; height: 100%; }
+        .total-box h6 { font-size: 0.7rem; color: #64748b; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .total-box h5 { font-size: 0.9rem; white-space: nowrap; margin: 0; font-weight: bold; }
+
+        @media print {
+            @page { size: 100mm 150mm; margin: 0; }
+            body { background: white; padding: 0; margin: 0; }
+            .btn, #areaAction, .badge, .fa-arrow-left, button, .auth-container, #pageMenu, .no-print { display: none !important; }
+            .container { max-width: 100% !important; width: 100mm !important; padding: 5mm !important; margin: 0 !important; }
+            .card { border: none !important; box-shadow: none !important; }
+            #sectionTitle { text-align: center; font-size: 16pt; border-bottom: 2px dashed #000; padding-bottom: 5mm; margin-bottom: 5mm !important; }
+            #displayMonth { font-size: 10pt; margin-bottom: 5mm !important; }
+            .table-responsive { overflow: visible !important; }
+            table { width: 100% !important; font-size: 8pt !important; border-collapse: collapse !important; }
+            th { border-bottom: 1px solid #000 !important; padding: 1mm !important; }
+            td { border-bottom: 0.5px solid #eee !important; padding: 1mm !important; }
+            .col-aksi { display: none !important; }
+            .row.g-2.mb-4 { margin-bottom: 5mm !important; display: flex !important; flex-direction: row !important; }
+            .col-4 { width: 33.33% !important; }
+            .total-box { border: 1px solid #000 !important; border-bottom: 1px solid #000 !important; padding: 2mm !important; border-radius: 5px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pageRegister" class="auth-container hidden">
+        <div class="card p-4 text-center">
+            <h3 class="fw-bold mb-4">Daftar Akun</h3>
+            <div class="mb-3 text-start"><label class="small fw-bold">Username</label><input type="text" id="regUser" class="form-control rounded-pill"></div>
+            <div class="mb-3 text-start"><label class="small fw-bold">Password</label><input type="password" id="regPass" class="form-control rounded-pill"></div>
+            <button class="btn btn-success w-100 rounded-pill mb-3" onclick="auth.register()">Daftar</button>
+            <p class="small">Sudah punya akun? <a href="#" onclick="showPage('pageLogin')">Login</a></p>
+        </div>
+    </div>
+
+    <div id="pageLogin" class="auth-container hidden">
+        <div class="card p-4 text-center">
+            <h3 class="fw-bold mb-4">Login FYREN</h3>
+            <div class="mb-3 text-start"><label class="small fw-bold">Username</label><input type="text" id="loginUser" class="form-control rounded-pill"></div>
+            <div class="mb-3 text-start"><label class="small fw-bold">Password</label><input type="password" id="loginPass" class="form-control rounded-pill"></div>
+            <button class="btn btn-primary w-100 rounded-pill mb-3" onclick="auth.login()">Masuk</button>
+            <p class="small">Belum punya akun? <a href="#" onclick="showPage('pageRegister')">Daftar</a></p>
+        </div>
+    </div>
+
+    <div id="pageMenu" class="container py-5 hidden">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">FYREN MANAGEMENT</h2>
+            <p class="text-muted">Pilih menu untuk melihat laporan</p>
+        </div>
+        <div class="row g-3 justify-content-center">
+            <div class="col-6 col-md-3">
+                <div class="card menu-card shadow-sm" onclick="app.openSection('Rekapan')">
+                    <i class="fas fa-file-invoice-dollar menu-icon color-rekap"></i>
+                    <h5 class="fw-bold">REKAPAN</h5>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card menu-card shadow-sm" onclick="app.openSection('Shopee')">
+                    <i class="fab fa-shopee menu-icon color-shopee"></i>
+                    <h5 class="fw-bold">SHOPEE</h5>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card menu-card shadow-sm" onclick="app.openSection('TikTok')">
+                    <i class="fab fa-tiktok menu-icon color-tiktok"></i>
+                    <h5 class="fw-bold">TIKTOK</h5>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card menu-card shadow-sm" onclick="app.openSection('Offline')">
+                    <i class="fas fa-store menu-icon color-offline"></i>
+                    <h5 class="fw-bold">OFFLINE</h5>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <button class="btn btn-outline-danger btn-sm rounded-pill no-print" onclick="auth.logout()">Logout Akun</button>
+        </div>
+    </div>
+
+    <div id="pageData" class="container py-4 hidden">
+        <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+            <button class="btn btn-light rounded-pill shadow-sm" onclick="showPage('pageMenu')"><i class="fas fa-arrow-left me-2"></i>Menu</button>
+            <span class="badge bg-dark rounded-pill px-3 py-2" id="userDisplay">ADMIN</span>
+        </div>
+
+        <h4 class="fw-bold m-0 text-uppercase mb-3" id="sectionTitle">Platform</h4>
+
+        <div class="row g-2 mb-4">
+            <div class="col-4"><div class="total-box shadow-sm"><h6>Total Beli</h6><h5 id="sumBeli" class="text-danger">Rp 0</h5></div></div>
+            <div class="col-4"><div class="total-box shadow-sm" style="border-color: #f59e0b;"><h6>Total Jual</h6><h5 id="sumJual" class="text-primary">Rp 0</h5></div></div>
+            <div class="col-4"><div class="total-box shadow-sm" style="border-color: #10b981;"><h6>Total Hasil</h6><h5 id="sumHasil" class="text-success">Rp 0</h5></div></div>
+        </div>
+
+        <div class="card p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button class="btn btn-sm btn-outline-primary no-print" onclick="app.changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                <h5 id="displayMonth" class="fw-bold m-0 text-center">April 2026</h5>
+                <button class="btn btn-sm btn-outline-primary no-print" onclick="app.changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+            </div>
+
+            <div id="areaAction" class="no-print">
+                <button class="btn btn-primary w-100 mb-3 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambah">+ Tambah Data</button>
+            </div>
+
+            <div id="areaPrint" class="hidden no-print">
+                <button class="btn btn-dark w-100 mb-3 rounded-pill shadow-sm" onclick="window.print()">
+                    <i class="fas fa-print me-2"></i>Cetak Laporan (100x150mm)
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead class="table-light text-nowrap">
+                        <tr>
+                            <th>No</th><th>Tgl</th><th id="thNama">Nama</th><th>Produk</th><th>Qty</th><th>Beli</th><th>Jual</th><th>Hasil</th><th id="thAksi" class="col-aksi">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalTambah" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0"><h5 class="fw-bold">Tambah Transaksi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body py-4">
+                    <div class="row g-2">
+                        <div class="col-12 mb-2"><label class="small fw-bold">Tanggal</label><input type="date" id="inTgl" class="form-control"></div>
+                        <div class="col-12"><label class="small fw-bold" id="lblNama">Nama Pembeli</label><input type="text" id="inNama" class="form-control" placeholder="..."></div>
+                        <div class="col-12"><input type="text" id="inProduk" class="form-control" placeholder="Produk"></div>
+                        <div class="col-4"><input type="number" id="inQty" class="form-control" placeholder="Qty"></div>
+                        <div class="col-4"><input type="number" id="inBeli" class="form-control" placeholder="Beli"></div>
+                        <div class="col-4"><input type="number" id="inJual" class="form-control" placeholder="Jual"></div>
+                    </div>
+                    <button class="btn btn-primary w-100 mt-4 rounded-pill py-2 fw-bold" onclick="app.saveData()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fungsi navigasi halaman
+        function showPage(id) {
+            document.querySelectorAll('div[id^="page"]').forEach(d => d.classList.add('hidden'));
+            const target = document.getElementById(id);
+            if(target) target.classList.remove('hidden');
+        }
+
+        const auth = {
+            register: () => {
+                const u = document.getElementById('regUser').value;
+                const p = document.getElementById('regPass').value;
+                if(u && p) { 
+                    localStorage.setItem('fyren_account', JSON.stringify({u, p})); 
+                    alert('Daftar Berhasil! Silakan Login.'); 
+                    showPage('pageLogin'); 
+                } else {
+                    alert('Isi username dan password!');
+                }
+            },
+            login: () => {
+                const u = document.getElementById('loginUser').value;
+                const p = document.getElementById('loginPass').value;
+                const acc = JSON.parse(localStorage.getItem('fyren_account'));
+                
+                if(acc && acc.u === u && acc.p === p) { 
+                    // Simpan status login agar tidak logout saat refresh
+                    localStorage.setItem('fyren_isLoggedIn', 'true');
+                    localStorage.setItem('fyren_sessionUser', u);
+                    auth.initSession();
+                }
+                else { alert('Username/Password Salah!'); }
+            },
+            initSession: () => {
+                const user = localStorage.getItem('fyren_sessionUser');
+                document.getElementById('userDisplay').innerText = user.toUpperCase(); 
+                showPage('pageMenu');
+            },
+            logout: () => {
+                if(confirm('Yakin ingin logout?')) {
+                    localStorage.removeItem('fyren_isLoggedIn');
+                    localStorage.removeItem('fyren_sessionUser');
+                    showPage('pageLogin');
+                }
+            },
+            checkLogin: () => {
+                const isLoggedIn = localStorage.getItem('fyren_isLoggedIn');
+                const hasAccount = localStorage.getItem('fyren_account');
+
+                if (isLoggedIn === 'true') {
+                    auth.initSession();
+                } else if (!hasAccount) {
+                    showPage('pageRegister');
+                } else {
+                    showPage('pageLogin');
+                }
+            }
+        };
+
+        let currentSection = '';
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        const app = {
+            formatRp: (val) => "Rp " + (val || 0).toLocaleString('id-ID'),
+            openSection: (name) => {
+                currentSection = name;
+                document.getElementById('sectionTitle').innerText = name;
+                
+                const thNama = document.getElementById('thNama');
+                const lblNama = document.getElementById('lblNama');
+                const areaAction = document.getElementById('areaAction');
+                const areaPrint = document.getElementById('areaPrint');
+                const thAksi = document.getElementById('thAksi');
+
+                if(name === 'Rekapan') {
+                    areaAction.classList.add('hidden'); 
+                    areaPrint.classList.remove('hidden'); 
+                    thAksi.classList.add('hidden'); 
+                    thNama.innerText = "Sumber/Toko";
+                } else {
+                    areaAction.classList.remove('hidden');
+                    areaPrint.classList.add('hidden'); 
+                    thAksi.classList.remove('hidden');
+                    thNama.innerText = (name === 'Offline') ? "Nama Pembeli Baru" : "Nama";
+                    lblNama.innerText = (name === 'Offline') ? "Nama Pembeli Baru" : "Nama Pembeli";
+                }
+
+                showPage('pageData');
+                app.render();
+            },
+            changeMonth: (dir) => {
+                currentMonth += dir;
+                if(currentMonth < 0) { currentMonth = 11; currentYear--; }
+                else if(currentMonth > 11) { currentMonth = 0; currentYear++; }
+                app.render();
+            },
+            saveData: () => {
+                const db = JSON.parse(localStorage.getItem('fyren_db')) || [];
+                const newItem = {
+                    id: Date.now(),
+                    section: currentSection,
+                    tgl: document.getElementById('inTgl').value || new Date().toISOString().split('T')[0],
+                    nama: document.getElementById('inNama').value,
+                    produk: document.getElementById('inProduk').value,
+                    qty: parseInt(document.getElementById('inQty').value || 0),
+                    beli: parseInt(document.getElementById('inBeli').value || 0),
+                    jual: parseInt(document.getElementById('inJual').value || 0)
+                };
+                db.push(newItem);
+                localStorage.setItem('fyren_db', JSON.stringify(db));
+                app.render();
+                bootstrap.Modal.getInstance(document.getElementById('modalTambah')).hide();
+                ['inNama', 'inProduk', 'inQty', 'inBeli', 'inJual'].forEach(id => document.getElementById(id).value = '');
+            },
+            deleteData: (id) => {
+                if(confirm('Hapus transaksi ini?')) {
+                    let db = JSON.parse(localStorage.getItem('fyren_db')) || [];
+                    db = db.filter(d => d.id !== id);
+                    localStorage.setItem('fyren_db', JSON.stringify(db));
+                    app.render();
+                }
+            },
+            render: () => {
+                document.getElementById('displayMonth').innerText = `${months[currentMonth]} ${currentYear}`;
+                const db = JSON.parse(localStorage.getItem('fyren_db')) || [];
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = '';
+                let tBeli = 0, tJual = 0, tHasil = 0;
+
+                const filtered = db.filter(d => {
+                    const dt = new Date(d.tgl);
+                    const isSameMonth = dt.getMonth() === currentMonth && dt.getFullYear() === currentYear;
+                    return (currentSection === 'Rekapan') ? isSameMonth : (d.section === currentSection && isSameMonth);
+                });
+
+                filtered.sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+
+                filtered.forEach((d, i) => {
+                    const hasil = (d.jual - d.beli) * d.qty;
+                    tBeli += (d.beli * d.qty); tJual += (d.jual * d.qty); tHasil += hasil;
+                    
+                    let colNama = d.nama;
+                    if(currentSection === 'Rekapan') {
+                        let color = d.section === 'Shopee' ? '#ee4d2d' : (d.section === 'TikTok' ? 'black' : '#3b82f6');
+                        colNama = `<span style="color:${color}; font-weight:bold">[${d.section}]</span> ${d.nama}`;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${i+1}</td>
+                            <td class="small text-nowrap">${d.tgl.split('-')[2] || ''}</td>
+                            <td class="small text-nowrap">${colNama}</td>
+                            <td class="small">${d.produk}</td>
+                            <td>${d.qty}</td>
+                            <td class="text-nowrap">${app.formatRp(d.beli * d.qty)}</td>
+                            <td class="text-nowrap">${app.formatRp(d.jual * d.qty)}</td>
+                            <td class="text-success fw-bold text-nowrap">${app.formatRp(hasil)}</td>
+                            <td class="${currentSection === 'Rekapan' ? 'hidden' : ''} col-aksi">
+                                <button class="btn btn-sm text-danger" onclick="app.deleteData(${d.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                });
+                
+                document.getElementById('sumBeli').innerText = app.formatRp(tBeli);
+                document.getElementById('sumJual').innerText = app.formatRp(tJual);
+                document.getElementById('sumHasil').innerText = app.formatRp(tHasil);
+                if(filtered.length === 0) tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted small">Data Kosong</td></tr>';
+            }
+        };
+
+        // Jalankan pengecekan login saat halaman dimuat
+        window.onload = auth.checkLogin;
+    </script>
+</body>
+</html>
